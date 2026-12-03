@@ -1,7 +1,9 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import HexBackground from "@/components/HexBackground";
-import { About, Skills, Experience, Community, Upskilling } from "@/components/Sections";
+import {
+  About, Now, Cssa, TechFest, Leadership, Credentials, Recognition, Skills, Conferences, Work,
+} from "@/components/Sections";
 import { Contact, Footer } from "@/components/Contact";
 
 export default function Home() {
@@ -15,10 +17,15 @@ export default function Home() {
         <main id="main">
           <Hero />
           <About />
-          <Community />
-          <Upskilling />
+          <Now />
+          <Cssa />
+          <TechFest />
+          <Leadership />
+          <Credentials />
+          <Recognition />
           <Skills />
-          <Experience />
+          <Conferences />
+          <Work />
           <Contact />
         </main>
         <Footer />

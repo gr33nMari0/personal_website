@@ -14,7 +14,12 @@ public/icon-192.png
 public/icon-512.png
 public/apple-touch-icon.png
 public/qr.svg
-public/data/
+public/.well-known/
+
+# Test and audit output
+test-results/
+playwright-report/
+.lighthouseci/
 
 # IDE / editor
 .idea/

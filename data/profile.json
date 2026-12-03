@@ -1,368 +1,309 @@
 {
-  "_readme": "This file is the ONLY place site content lives. Every section of the site reads from here. Edit this file (directly, or via the /edit/ page) and push to main — GitHub Actions rebuilds and deploys automatically. Fields starting with an underscore are comments and are ignored by the site. Set any section's 'visible' flag to false to hide that whole section without deleting your content.",
+  "_readme": "This file is the ONLY place site content lives. Every section of the site reads from here. Edit it and push to main: CI checks it, builds the site and deploys. Fields starting with an underscore are comments and are ignored. Set any section's 'visible' flag to false to hide it without deleting the content. In any paragraph, **double asterisks** highlight a phrase in the accent colour (the only markup allowed).",
   "site": {
-    "_comment": "Global site settings. 'origin' must be the full https URL the site is served from — it is used to build absolute Open Graph / canonical / sitemap URLs, so social previews break if it is wrong. 'repo' powers the Edit page's 'commit on GitHub' link.",
-    "title": "Peter Woodhead — Computing & Cybersecurity",
-    "description": "ANU cybersecurity student, CSSA Cyber Officer and CTF organiser — open to Summer 2026–27 InfoSec internships.",
+    "_comment": "Global settings. 'origin' must be the full https URL the site is served from: it builds the absolute Open Graph, canonical and sitemap URLs.",
+    "title": "Peter Woodhead | Cybersecurity, ANU",
+    "description": "ANU Computing and Cybersecurity student, President of the ANU CSSA, and organiser of CTFs played in 49+ countries.",
     "origin": "https://peterwoodhead.com",
-    "repo": "https://github.com/gr33nMari0/peterwoodhead.com",
+    "repo": "https://github.com/gr33nMari0/personal_website",
     "locale": "en_AU",
     "themeColorDark": "#0f1623",
     "themeColorLight": "#f6f8f9"
   },
   "person": {
-    "_comment": "Who the site is about. 'photo' must point at a file in public/ — replace public/images/profile.jpg with a new photo of the same name to update it everywhere, including the social-share image.",
+    "_comment": "Who the site is about. Replace public/images/profile.jpg with a new photo of the same name to update it everywhere, including the social-share image.",
     "name": "Peter Woodhead",
     "firstName": "Peter",
     "lastName": "Woodhead",
     "pronouns": "He/Him",
-    "headline": "Computing and Cybersecurity Student",
-    "tagline": "I write CTFs, run student security events, and bring a compliance-first mindset to everything from telco provisioning to incident response.",
+    "headline": "Computing & Cybersecurity student, ANU",
+    "role": "President, ANU Computer Science Students' Association",
+    "lead": "Working on Cyber Incident Response or Crisis Mgmt? Contact me – those are problems I’d like to solve!",
+    "tagline": "I build CTF hacking competitions, run student security events in Canberra, and hold the ISC2 Certified in Cybersecurity (CC).",
     "location": "Canberra, ACT, Australia",
     "photo": "/images/profile.jpg",
-    "photoAlt": "Peter Woodhead in a navy suit in front of Parliament House, Canberra",
-    "_commentBadges": "Each badge renders as a pill above the name in the hero. Empty array = no badges.",
-    "badges": [
-      "Building the ANU Bush Week Tech Fest",
-      "Open to Summer 2026–27 InfoSec Internships"
-    ],
-    "featuredCta": {
-      "_comment": "Primary hero button, rendered before 'Get in touch'. Empty href = hidden.",
-      "label": "Bush Week Tech Fest",
-      "href": "https://techfest.cssa.club/"
-    }
+    "photoAlt": "Peter Woodhead in a navy suit in front of Parliament House, Canberra"
   },
   "contact": {
-    "_comment": "Public contact channels. Deliberately no phone number — this file is published verbatim, so never add private details here. 'allowPublicEmail' acknowledges the email below is intentionally public (silences the validator's privacy warning).",
+    "_comment": "Public contact channels. Deliberately no phone number: this file is published, so never add private details here. 'allowPublicEmail' acknowledges the email is intentionally public.",
     "email": "peter.woodhead@protonmail.com",
     "allowPublicEmail": true,
     "form": {
-      "_comment": "Formspree-powered form. 'formspreeId' is the ID from your Formspree dashboard (the part after /f/). The form renders only when it is set; 'endpoint' is the same form as a plain-HTML fallback so submissions still work with JavaScript disabled.",
+      "_comment": "Formspree form. The form renders only when 'formspreeId' is set; 'endpoint' is the no-JavaScript fallback.",
       "provider": "formspree",
       "formspreeId": "mgogwpzj",
       "endpoint": "https://formspree.io/f/mgogwpzj"
     }
   },
-  "resume": {
-    "_comment": "Set 'enabled' to true after dropping your CV at public/resume.pdf (that exact path). While false, no resume buttons render anywhere.",
-    "enabled": false,
-    "path": "/resume.pdf",
-    "label": "Download resume (PDF)"
+  "documents": {
+    "_comment": "Downloadable PDFs in public/. URLs stay fixed so links you've already shared keep working: replace the file, keep the name. Add or update a PDF with: npm run pdf -- \"<source.pdf>\" public/<name>.pdf \"<Title>\" (scrubs metadata). The build fails if a PDF contains a phone number or tool metadata.",
+    "resume": {
+      "enabled": true,
+      "path": "/resume.pdf",
+      "downloadName": "Peter-Woodhead-Resume.pdf",
+      "label": "Resume (PDF)"
+    },
+    "certificate": {
+      "enabled": true,
+      "path": "/isc2-cc-certificate.pdf",
+      "downloadName": "Peter-Woodhead-ISC2-CC-Certificate.pdf",
+      "label": "Certificate (PDF)",
+      "contactLabel": "ISC2 CC certificate (PDF)"
+    }
   },
   "socials": {
-    "_comment": "Rendered in the hero, contact section and footer, in this order. 'icon' must be one of: linkedin, github, x, linktree, mail, link. To add another link, copy an item and change the three fields.",
+    "_comment": "Rendered in the hero and contact section, in this order. 'icon' must be one of: linkedin, github, x, linktree, mail, link.",
     "visible": true,
     "items": [
-      {
-        "label": "LinkedIn",
-        "href": "https://www.linkedin.com/in/peterwoodhead/",
-        "icon": "linkedin"
-      },
-      {
-        "label": "GitHub",
-        "href": "https://github.com/gr33nMari0",
-        "icon": "github"
-      },
-      {
-        "label": "X (Twitter)",
-        "href": "https://x.com/Pete_Woodhead",
-        "icon": "x"
-      },
-      {
-        "label": "Linktree",
-        "href": "https://linktr.ee/peterwoodhead",
-        "icon": "linktree"
-      }
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/peterwoodhead/", "icon": "linkedin" },
+      { "label": "GitHub", "href": "https://github.com/gr33nMari0", "icon": "github" },
+      { "label": "X (Twitter)", "href": "https://x.com/Pete_Woodhead", "icon": "x" },
+      { "label": "Linktree", "href": "https://linktr.ee/peterwoodhead", "icon": "linktree" }
     ]
   },
   "nav": {
-    "_comment": "Top navigation. 'href' is the #id of a section below. Items appear in this order.",
+    "_comment": "Top navigation. 'href' is the #id of a section. Items appear in this order.",
     "items": [
-      {
-        "label": "About",
-        "href": "#about"
-      },
-      {
-        "label": "Community",
-        "href": "#community"
-      },
-      {
-        "label": "Upskilling",
-        "href": "#upskilling"
-      },
-      {
-        "label": "Skills",
-        "href": "#skills"
-      },
-      {
-        "label": "Work",
-        "href": "#experience"
-      },
-      {
-        "label": "Contact",
-        "href": "#contact"
-      },
-      {
-        "label": "Tech Fest",
-        "href": "https://techfest.cssa.club/",
-        "external": true
-      }
+      { "label": "About", "href": "#about" },
+      { "label": "Now", "href": "#now" },
+      { "label": "CSSA", "href": "#cssa" },
+      { "label": "Tech Fest", "href": "#techfest" },
+      { "label": "Credentials", "href": "#credentials" },
+      { "label": "Work", "href": "#work" },
+      { "label": "Contact", "href": "#contact" }
     ]
   },
   "about": {
-    "_comment": "'paragraphs' render in order; **double asterisks** highlight a phrase in the accent colour (that is the only markup allowed — no HTML). 'facts' is the 2x2 quick-facts grid.",
+    "_comment": "'paragraphs' render in order. 'facts' is the small grid beside them. 'motto' is optional.",
     "visible": true,
-    "eyebrow": "About",
-    "heading": "Who I am",
+    "heading": "About",
     "paragraphs": [
-      "I'm studying Computer Science with a Major in Cybersecurity at the **Australian National University**, driven by an intense curiosity about improving security in both digital and physical spaces. Having grown up on a small farm, the \"shut the gate\" mentality never left me — I close doors behind myself, lock my machine the moment I stand up, and never write a password down.",
-      "Most of my energy goes into Canberra's cyber community. As **Cybersecurity Officer of the ANU CSSA** I design and run CTF competitions — including the 130-player **Disorientation CTF** — and I'm lead organiser of **Bush Week Tech Fest 2026**, a multi-day festival of CTF play and industry tech talks. Retail work at JB Hi-Fi supports my study; building and securing things is where my career is headed.",
-      "I learn deliberately: I ask as many questions as it takes, rephrase to confirm understanding, then lock new knowledge into practice. That, and a firm disinterest in ambiguity, makes **clear stakeholder communication** and **procedural compliance** two of my strongest assets."
+      "I'm studying a Bachelor of Computing with a Major in Cybersecurity at the **Australian National University**, graduating at the end of 2027. The areas I want to work in are **cyber incident response, crisis management and critical infrastructure**. Later on I'd like to move into GRC, learning from post-incident reviews and historic incidents so the conditions behind them are caught earlier.",
+      "Outside of study, most of my time goes into Canberra's cyber community. I build CTF hacking competitions that teach cyber fundamentals, and this year they reached players in **49+ countries**. I attend conferences and local meetups regularly and bring what I learn back to the students I work with.",
+      "I like work that sits between people and technology: staying calm in a crisis, finding the right expert for a technical problem, or making everyday use of digital systems safer. I'll explain a complex idea with as many analogies as it takes, and I make sure everyone in the room gets heard."
     ],
+    "motto": "My motto (not actually Latin): Carpe diem, carpe opportunum. Seize the day, and seize the opportunity.",
     "facts": [
+      { "label": "Based in", "value": "Canberra, ACT" },
+      { "label": "Studying", "value": "Computing (Cybersecurity), ANU" },
+      { "label": "Graduating", "value": "End of 2027" },
+      { "label": "Certified", "value": "ISC2 CC" }
+    ]
+  },
+  "now": {
+    "_comment": "The 'Currently' strip. Each item: label, title, detail, optional link {label, href}.",
+    "visible": true,
+    "heading": "Currently",
+    "items": [
       {
-        "label": "Location",
-        "value": "Canberra, ACT"
+        "label": "Reading",
+        "title": "Attribution of Advanced Persistent Threats",
+        "detail": "Timo Steffens. How analysts work out who is behind cyber-espionage campaigns.",
+        "link": { "label": "View on Amazon", "href": "https://www.amazon.com.au/Attribution-Advanced-Persistent-Threats-Cyber-Espionage/dp/3662613158" }
       },
       {
-        "label": "University",
-        "value": "ANU"
+        "label": "Studying",
+        "title": "Hack The Box Academy: CJCA",
+        "detail": "Working through the SOC Analyst path towards the Certified Junior Cybersecurity Associate, with the CDSA next.",
+        "link": { "label": "HTB Academy", "href": "https://academy.hackthebox.com/" }
       },
       {
-        "label": "Degree",
-        "value": "Computing · Cybersecurity major"
-      },
-      {
-        "label": "Graduating",
-        "value": "End of 2027"
+        "label": "Building",
+        "title": "A mini-SOC homelab",
+        "detail": "A 4U rack server and a Cisco Catalyst 2960-X, set up to learn SOC and networking tools hands-on.",
+        "tags": ["OPNsense", "ELK stack", "Wazuh / Splunk / Elastic", "Grafana", "MISP"]
       }
+    ],
+    "shelf": "Also on the shelf: Security Engineering (Ross Anderson), Cryptography Engineering (Ferguson, Schneier & Kohno), Attacking Network Protocols (James Forshaw). In my ears: Darknet Diaries."
+  },
+  "cssa": {
+    "_comment": "The CSSA presidency, with the Cybersecurity Officer year that led to it.",
+    "visible": true,
+    "heading": "President of the ANU CSSA",
+    "org": "ANU Computer Science Students' Association",
+    "orgUrl": "https://cssa.club/",
+    "period": "Elected October 2026",
+    "paragraphs": [
+      "After a year as the CSSA's first Cybersecurity Officer, I was elected President of the ANU Computer Science Students' Association in October 2026.",
+      "My focus this term is **connecting industry to students, and students to industry**, while looking after the things that make the CSSA the best place for computing and cyber at ANU.",
+      "The CSSA was named **ANUSA Best Discipline Club for 2026**, our third win in a row, in the year we added an O-Week CTF and the first Bush Week Tech Fest."
+    ],
+    "previous": {
+      "role": "Cybersecurity Officer",
+      "period": "Oct 2025 – Oct 2026",
+      "points": [
+        "Started the CSSA's first O-Week CTF, **Disorientation CTF**. I led a team of 15 and wrote challenges myself: 134 players from ANU, UNSW, UTS and Deakin, $5,800 in sponsorship, and 100% uptime on Google Cloud.",
+        "Created and ran **Bush Week Tech Fest 2026** (below).",
+        "Worked with the ANU School of Computing, college faculty and the College Dean to set up a new grant for Tech Fest.",
+        "Built relationships with 20+ industry organisations across Canberra and Australia.",
+        "Wrote process and compliance documents, and handled sponsorship, cloud infrastructure, funding and catering."
+      ],
+      "link": { "label": "Disorientation CTF challenges on GitHub", "href": "https://github.com/anucssa/disorientation-ctf-2026-public" }
+    }
+  },
+  "techfest": {
+    "_comment": "Bush Week Tech Fest 2026. 'stats' render as a row of figures; 'points' as a list.",
+    "visible": true,
+    "heading": "Bush Week Tech Fest 2026",
+    "role": "Creator and head organiser",
+    "period": "31 July – 2 August 2026 · ANU, Canberra",
+    "summary": "I created Tech Fest as a three-day computing and cybersecurity festival for ANU students and ran it with the CSSA during Bush Week 2026. Planning, sponsorship and stakeholder coordination started four and a half months before the event.",
+    "stats": [
+      { "value": "1,700+", "label": "BushBash CTF players" },
+      { "value": "49+", "label": "countries" },
+      { "value": "16", "label": "Australian universities" },
+      { "value": "18", "label": "conference speakers" }
+    ],
+    "points": [
+      "**BushBash CTF**: a 48-hour, beginner-friendly jeopardy CTF (OSINT, reversing, pwn, web, crypto, misc) built by my team of 10. We aimed for 250 players and finished with over 1,700. It ran on Down Under CTF's noCTF platform with challenges on Google Cloud, and was listed on CTFtime.",
+      "**Tech Talks conference**: I was MC for 18 speakers across talks and panels, including Wiz, a CommBank panel moderated by Prof. Richard Buckland (UNSW), ANU School of Computing researchers and Canberra security firms.",
+      "Around the CTF: free BBQs, a movie night, a networking evening, and a finale where InfoSect's CEO and CTO presented the prizes.",
+      "Supported by a **$1,500 ANU College of Systems & Society grant**."
+    ],
+    "cta": "Interested in giving a talk at the next one? Get in touch.",
+    "links": [
+      { "label": "Tech Fest site", "href": "https://techfest.cssa.club/" },
+      { "label": "Tech Talks programme", "href": "https://techfest.cssa.club/tech-talks/" }
+    ]
+  },
+  "leadership": {
+    "_comment": "Other leadership and community roles, newest first.",
+    "visible": true,
+    "heading": "Other leadership",
+    "items": [
+      {
+        "role": "Delegate and crisis-team leader",
+        "org": "Australian Crisis Simulation Summit",
+        "period": "Jun – Sep 2026",
+        "description": "Led a five-person crisis team among 50 delegates over four days. We wrote reports, media releases and a business continuity plan, and ran a crisis management plan through a simulated domestic bushfire and a regional crisis. I defended our decisions in front of 70+ people in a mock Senate inquiry."
+      },
+      {
+        "role": "MC",
+        "org": "National Youth STEM Summit 2026",
+        "period": "Jul – Sep 2026",
+        "description": "MC for a national conference for young people in STEM."
+      },
+      {
+        "role": "Group & Admin Staff, Tech Team Leader",
+        "org": "National Youth Science Forum",
+        "period": "Jul 2021 – Mar 2023",
+        "description": "Leadership, IT and facilitation for two Year 12 programs of 600+ students each, including choosing and running the platforms for the hybrid program."
+      }
+    ]
+  },
+  "credentials": {
+    "_comment": "Certifications, training in progress, and education.",
+    "visible": true,
+    "heading": "Credentials",
+    "certifications": [
+      {
+        "name": "Certified in Cybersecurity (CC)",
+        "issuer": "ISC2",
+        "date": "Awarded November 2026",
+        "verifyUrl": "https://www.credly.com/badges/2df9d993-fd3b-4530-99bb-035993489510/",
+        "takeawaysTitle": "What I took from it",
+        "takeaways": [
+          "Choosing between role-based, discretionary and mandatory access control to fit business needs and least privilege.",
+          "A digital system is only as secure as its physical premises.",
+          "Businesses see security through risk: managing, accepting and transferring it to limit impact on operations.",
+          "Business continuity and disaster recovery planning, measured against recovery time and recovery point objectives.",
+          "Defence in depth and zero trust limit how far an adversary can get."
+        ]
+      }
+    ],
+    "inProgress": [
+      {
+        "name": "Hack The Box Academy, SOC Analyst path",
+        "detail": "Since December 2025. Working towards the CJCA, then the CDSA."
+      }
+    ],
+    "education": [
+      {
+        "title": "Bachelor of Computing, Major in Cybersecurity",
+        "org": "Australian National University",
+        "period": "2022 – 2027",
+        "description": "Network security, digital forensics, cryptography and incident response. Graduating end of 2027."
+      },
+      {
+        "title": "Higher School Certificate",
+        "org": "St Stanislaus' College, Bathurst",
+        "period": "2016 – 2021",
+        "description": "Deputy Head Prefect, member of the Prefect team and Student Representative Council."
+      }
+    ]
+  },
+  "recognition": {
+    "_comment": "Awards and achievements, newest first.",
+    "visible": true,
+    "heading": "Recognition",
+    "items": [
+      { "year": "2026", "title": "ANUSA Best Discipline Club", "detail": "Awarded to the ANU CSSA for the third year running, in a year that included our new CTFs and Tech Fest." },
+      { "year": "2026", "title": "$1,500 ANU College of Systems & Society grant", "detail": "A new grant for Tech Fest, set up with the School of Computing and the College Dean." },
+      { "year": "FY26", "title": "JB Hi-Fi: 5th and 7th in the company for Business Lead Sales", "detail": "5th in Q2 FY26 and 7th in Q3 FY26, alongside full-time study." },
+      { "year": "2024", "title": "1st place, Division 7, ANU Inward Bound", "detail": "With Burton & Garran Hall: 50 km through the bush, navigating by map and compass only." }
     ]
   },
   "skills": {
-    "_comment": "Each group becomes a card; 'items' become chips. Add a group or a chip by copying the pattern.",
+    "_comment": "Each group becomes a card; 'items' become chips.",
     "visible": true,
-    "eyebrow": "Skills & expertise",
-    "heading": "Technical & leadership",
+    "heading": "Skills",
     "groups": [
-      {
-        "title": "Network & incident response",
-        "items": [
-          "Incident Management",
-          "Crisis Response",
-          "Network Security",
-          "Threat Analysis",
-          "Forensics"
-        ]
-      },
-      {
-        "title": "Compliance & fraud prevention",
-        "items": [
-          "PCI-DSS",
-          "ID Verification",
-          "Fraud Detection",
-          "Australian Consumer Law",
-          "SOPs & Policy"
-        ]
-      },
-      {
-        "title": "Programming & development",
-        "items": [
-          "Python",
-          "JavaScript",
-          "Java",
-          "Haskell",
-          "Bash",
-          "Web Security"
-        ]
-      },
-      {
-        "title": "Tools & platforms",
-        "items": [
-          "Linux",
-          "Kali Linux",
-          "Docker",
-          "Git",
-          "AWS"
-        ]
-      }
+      { "title": "Security tools", "items": ["Wireshark", "nmap", "Burp Suite", "mitmproxy", "Postman", "Verifpal"] },
+      { "title": "Incident & crisis", "items": ["Incident response", "Crisis management", "Business continuity", "Risk management", "Responsible disclosure"] },
+      { "title": "Programming", "items": ["Python", "Java", "C", "JavaScript", "Shell scripting", "Learning x86 & ARM assembly"] },
+      { "title": "Infrastructure", "items": ["Linux", "Git", "Docker", "GitHub / GitLab CI/CD", "Google Cloud"] },
+      { "title": "Events & people", "items": ["CTF challenge design", "Event management", "Sponsorship", "Stakeholder coordination", "Public speaking"] }
     ]
   },
-  "experience": {
-    "_comment": "The day job. 'note' renders under the heading to frame where work sits relative to the security career being built above it.",
+  "conferences": {
+    "_comment": "'featured' is the highlighted conference; 'items' is the list of regular events.",
     "visible": true,
-    "eyebrow": "Work",
-    "heading": "The day job",
-    "items": [
-      {
-        "role": "Retail Team Member",
-        "org": "JB Hi-Fi",
-        "orgUrl": "",
-        "period": "Nov 2023 – present · Canberra",
-        "description": "Approaching three years alongside full-time study: customer service across consumer tech and trusted frontline provisioning of Telstra and NBN services. I operate in compliance with Telstra, NBN, PCI-DSS, ACCC and JB Hi-Fi policy — verifying customer identity documents to internal standards and screening for indicators of fraud, SIM-swapping and identity theft at the counter, while communicating contract terms clearly enough for genuinely informed decisions.",
-        "tags": [
-          "Customer Service",
-          "Telco Provisioning",
-          "ID Verification",
-          "Fraud Prevention",
-          "PCI-DSS Compliance"
-        ]
-      }
-    ],
-    "note": "Retail supports my study — the sections above are where the career is being built. It still sharpens real security skills every shift."
-  },
-  "community": {
-    "_comment": "Leadership, volunteering and community roles — the heart of the site. 'featured: true' gives an item the large card treatment with a link button; others render in the compact grid.",
-    "visible": true,
-    "eyebrow": "Volunteering & community",
-    "heading": "What I build and run",
-    "items": [
-      {
-        "featured": true,
-        "role": "Cybersecurity Officer",
-        "org": "ANU Computer Science Students' Association",
-        "period": "Nov 2025 – present",
-        "description": "Instituted ANU's first Orientation Week Capture the Flag and ran it with great success: 130 players from four universities (ANU, UTS, Deakin, UNSW), $5,800 in sponsorship from three cyber companies, and a visit from EmuExploit, Australia's leading CTF team. I design and write the challenges myself — the full 2026 challenge set is open-sourced on GitHub.",
-        "tags": [
-          "Event Leadership",
-          "Sponsorship",
-          "CTF Design",
-          "Community Building"
-        ],
-        "link": {
-          "label": "CTF challenges on GitHub",
-          "href": "https://github.com/anucssa/disorientation-ctf-2026-public"
-        }
-      },
-      {
-        "featured": true,
-        "role": "Lead Organiser",
-        "org": "Bush Week Tech Fest 2026",
-        "period": "31 Jul – 2 Aug 2026",
-        "description": "Leading a multi-day student tech festival for the ANU CSSA — a CTF competition, industry tech talks and sponsor engagement across the Bush Week period. Programme design, venue logistics, sponsorship and the event website.",
-        "tags": [
-          "Event Leadership",
-          "Programme Design",
-          "Industry Outreach"
-        ],
-        "link": {
-          "label": "Tech Fest site",
-          "href": "https://techfest.cssa.club/"
-        }
-      },
-      {
-        "featured": false,
-        "role": "Admin Staff & Tech Team Leader",
-        "org": "National Youth Science Forum",
-        "period": "Apr 2022 – Mar 2023",
-        "description": "Coordinated, researched and deployed platforms (Discord, Whova) to run a smooth digital hybrid program.",
-        "tags": [
-          "Platform Ops",
-          "Hybrid Events"
-        ]
-      },
-      {
-        "featured": false,
-        "role": "Group Staff Leader",
-        "org": "National Youth Science Forum",
-        "period": "Apr 2021 – Mar 2022",
-        "description": "Worked with NYSF corporate and student staff to deliver the Year 12 Program for 600+ students in a hybrid online format.",
-        "tags": [
-          "Leadership",
-          "STEM Outreach"
-        ]
-      }
-    ]
-  },
-  "upskilling": {
-    "_comment": "Conferences, reading and podcasts. 'featured' is the large sponsored-conference card; 'conferences' become chips; 'reading'/'listening' items render as lists with title + author.",
-    "visible": true,
-    "eyebrow": "Conferences & upskilling",
-    "heading": "Staying sharp",
-    "intro": "I keep a finger on the pulse of emerging security threats through conference attendance, security literature and the wider community — and I bring what I learn straight back into practice.",
+    "heading": "Conferences",
     "featured": {
       "title": "AISA CyberConnect Canberra 2026",
-      "note": "Sponsored by the ANU Information Security Office",
-      "description": "Selected and sponsored by ANU's Information Security Office to represent the university at AISA CyberConnect 2026, with a focus on cyber sovereignty, incident management and crisis leadership.",
-      "tags": [
-        "AISA",
-        "University Representative",
-        "Incident Management"
-      ]
+      "note": "Sponsored by the ANU Information Security Office and AISA · 27–28 May 2026",
+      "description": "Attended the two-day conference as ANU's student delegate."
     },
-    "conferences": {
-      "title": "Regularly attending",
-      "items": [
-        "BSides Canberra",
-        "ISACA Canberra Chapter",
-        "CSides monthly sectalks",
-        "Canberra Cyber Hub"
-      ]
-    },
-    "reading": {
-      "title": "On the bookshelf",
-      "items": [
-        {
-          "title": "Cryptography Engineering",
-          "by": "Ferguson, Schneier & Kohno"
-        },
-        {
-          "title": "Attacking Network Protocols",
-          "by": "James Forshaw · No Starch Press"
-        },
-        {
-          "title": "Security Engineering",
-          "by": "Ross Anderson"
-        },
-        {
-          "title": "Attribution of Advanced Persistent Threats",
-          "by": "Timo Steffens"
-        }
-      ]
-    },
-    "listening": {
-      "title": "In my ears",
-      "items": [
-        {
-          "title": "Darknet Diaries",
-          "by": "Jack Rhysider"
-        }
-      ]
-    }
+    "items": [
+      "BSides Canberra 2025 and 2026, including the Sk8bdg and Black Bag CTFs",
+      "ISACA Canberra Chapter: annual and monthly members' events",
+      "CSides monthly sectalks, where I brought along a CSSA student group",
+      "Canberra Cyber Hub: launch of Horizon 2 of Australia's Cyber Security Strategy",
+      "National Security College: launch of “Connected and Protected”, a submarine cable resilience strategy",
+      "Australian Crisis Simulation Summit and National Youth STEM Summit"
+    ]
   },
-  "education": {
-    "_comment": "Rendered at the end of the Community section as two compact cards.",
+  "work": {
+    "_comment": "Employment history, newest first.",
     "visible": true,
+    "heading": "Work",
     "items": [
       {
-        "title": "Bachelor of Computing",
-        "org": "Australian National University",
-        "period": "Graduating end of 2027",
-        "description": "Comprehensive computing degree with a strong emphasis on cybersecurity, incident management and crisis response."
-      },
-      {
-        "title": "Major in Cybersecurity",
-        "org": "Australian National University",
-        "period": "Graduating end of 2027",
-        "description": "Network security, digital forensics, cryptography and incident response."
+        "role": "Retail Team Member (multiple roles)",
+        "org": "JB Hi-Fi, Canberra City",
+        "period": "Nov 2023 – Aug 2026",
+        "points": [
+          "Sales, Telstra contract provisioning, store operations and merchandising, part time alongside full-time study.",
+          "Verified customer identity documents and watched for signs of fraud, SIM-swapping and identity theft, working to Telstra, NBN, PCI-DSS and ACCC requirements.",
+          "Found a significant security vulnerability in an internal system rollout, triaged it, and responsibly disclosed it to the right people at JB Hi-Fi and Telstra.",
+          "5th (Q2) and 7th (Q3) in the company for Business Lead Sales in FY26."
+        ]
       }
     ]
   },
   "contactSection": {
-    "_comment": "Copy for the contact section. Channels are generated from 'contact' and 'socials' above.",
+    "_comment": "Copy for the contact section. Channels come from 'contact' and 'socials' above.",
     "visible": true,
-    "eyebrow": "Contact",
-    "heading": "Let's connect",
-    "blurb": "Always keen to talk cybersecurity, incident response, community events — or Summer 2026–27 InfoSec internship opportunities. Reach out through any channel below.",
-    "linkedinNote": "If you're interested in working with me",
-    "emailNote": "If you'd love to chat further",
+    "heading": "Get in touch",
+    "blurb": "If your team works on cyber incident response, crisis management or critical infrastructure, I'd like to hear what you're working on. I'm also keen to talk with anyone who'd like to speak at or support the next Tech Fest.",
     "qr": {
-      "_comment": "QR code card at the bottom of the contact section. The code itself is generated at build time from site.origin into public/qr.svg.",
+      "_comment": "QR code card. Generated at build time from site.origin into public/qr.svg.",
       "visible": true,
-      "caption": "Scan to share this site"
+      "caption": "Scan to open this site"
     }
   },
   "footer": {
     "line": "Peter Woodhead · Canberra, ACT",
-    "privacyNote": "This site sets no cookies and runs no analytics. The only stored value is your light/dark preference, kept in your own browser."
+    "privacyNote": "No cookies or analytics. Your light/dark choice is saved in your own browser."
   }
 }

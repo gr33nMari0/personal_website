@@ -1,15 +1,14 @@
 /**
- * The site's signature: the hexagon lattice from the original cybersite,
- * rebuilt as a pure SVG pattern with a slow CSS drift instead of a mousemove
- * canvas loop — zero JavaScript, zero main-thread cost, and it stops entirely
- * under prefers-reduced-motion. Opacity is a token (--hex-opacity) so each
- * theme tunes how loud the lattice is.
+ * The hexagon lattice carried over from the original site, as a static SVG
+ * pattern: no animation, no JavaScript. It sits only behind the hero (section
+ * bands and cards are opaque), and its strength is a per-theme token
+ * (--hex-opacity in app/globals.css).
  */
 export default function HexBackground() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[44rem] overflow-hidden" aria-hidden="true">
       <svg
-        className="absolute -inset-x-0 -top-[104px] h-[calc(100%+208px)] w-full animate-hex-drift"
+        className="h-full w-full [mask-image:linear-gradient(to_bottom,black,transparent)]"
         style={{ opacity: "var(--hex-opacity)" }}
       >
         <defs>
@@ -22,11 +21,6 @@ export default function HexBackground() {
         </defs>
         <rect width="100%" height="100%" fill="url(#hexes)" />
       </svg>
-      {/* Soft radial glow anchoring the hero */}
-      <div
-        className="absolute -top-40 right-[-10%] h-[36rem] w-[36rem] rounded-full"
-        style={{ background: "radial-gradient(closest-side, rgb(var(--c-primary) / 0.10), transparent)" }}
-      />
     </div>
   );
 }

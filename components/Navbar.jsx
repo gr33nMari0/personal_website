@@ -21,6 +21,7 @@ export default function Navbar() {
   }, []);
 
   const links = profile.nav.items;
+  const resume = profile.documents?.resume;
 
   return (
     <nav
@@ -30,16 +31,16 @@ export default function Navbar() {
       aria-label="Primary"
     >
       <div className="container flex h-16 items-center justify-between">
-        <a href="#top" className="group flex items-center gap-2">
-          <Shield size={20} />
-          <span className="sr-only">Back to top —</span>
+        <a href="#top" className="flex items-center gap-2">
+          <span className="text-primary"><Shield size={20} /></span>
+          <span className="sr-only">Back to top:</span>
           <span className="font-display text-sm font-bold tracking-wide">
             {profile.person.name}
           </span>
         </a>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-5 lg:flex">
           {links.map((l) => (
             <a
               key={l.href}
@@ -51,8 +52,8 @@ export default function Navbar() {
               {l.external && <ExternalLink size={11} />}
             </a>
           ))}
-          {profile.resume.enabled && (
-            <a href={asset(profile.resume.path)} download className="btn-primary px-4 py-2 text-xs">
+          {resume?.enabled && (
+            <a href={asset(resume.path)} download={resume.downloadName} className="btn-primary px-4 py-2 text-xs">
               <Download size={13} /> Resume
             </a>
           )}
@@ -60,7 +61,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -76,7 +77,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line/10 bg-surface px-6 py-4 md:hidden">
+        <div id="mobile-menu" className="border-t border-line/10 bg-surface px-6 py-4 lg:hidden">
           <div className="flex flex-col gap-4">
             {links.map((l) => (
               <a
@@ -90,8 +91,8 @@ export default function Navbar() {
                 {l.external && <ExternalLink size={11} />}
               </a>
             ))}
-            {profile.resume.enabled && (
-              <a href={asset(profile.resume.path)} download className="btn-primary w-fit px-4 py-2 text-xs">
+            {resume?.enabled && (
+              <a href={asset(resume.path)} download={resume.downloadName} className="btn-primary w-fit px-4 py-2 text-xs">
                 <Download size={13} /> Resume
               </a>
             )}

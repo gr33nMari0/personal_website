@@ -1,11 +1,11 @@
 /* Self-hosted fonts — no external font CDN. */
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/700.css";
-@import "@fontsource/dm-sans/400.css";
-@import "@fontsource/dm-sans/500.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/space-grotesk/latin-400.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/space-grotesk/latin-700.css";
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
 
 @tailwind base;
 @tailwind components;
@@ -72,25 +72,18 @@
       focus:text-sm focus:font-medium;
   }
 
-  .eyebrow {
-    @apply font-mono text-xs uppercase tracking-[0.2em] text-primary;
-  }
-
   /* Left-border section heading — signature carried over from the old site. */
   .section-heading {
-    @apply font-display text-3xl font-bold border-l-4 border-primary pl-4;
+    @apply font-display text-2xl sm:text-3xl font-bold border-l-4 border-primary pl-4;
   }
 
   .card {
     @apply rounded-xl border border-line/10 bg-surface;
   }
-  .card-hover {
-    @apply transition-shadow duration-300 hover:shadow-[0_0_0_1px_rgb(var(--c-primary)/0.35),0_18px_40px_-18px_rgb(var(--c-primary)/0.35)];
-  }
 
   .chip {
-    @apply inline-flex items-center rounded-full border border-primary/25 bg-primary/10
-      px-2.5 py-1 font-mono text-xs text-primary;
+    @apply inline-flex items-center rounded-md border border-line/15 bg-surface
+      px-2 py-0.5 font-mono text-xs text-ink;
   }
 
   .btn {
@@ -114,28 +107,15 @@
   }
 }
 
-/* Motion is a garnish, not a load-bearing wall. */
+/* Respect reduced-motion preferences. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-fade-up,
-  .animate-hex-drift,
-  .reveal {
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
     transition: none !important;
-    opacity: 1 !important;
-    transform: none !important;
+    animation: none !important;
   }
-}
-
-/* Scroll-reveal (driven by a tiny IntersectionObserver in Reveal.jsx). */
-.reveal {
-  opacity: 0;
-  transform: translateY(1.5rem);
-  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }

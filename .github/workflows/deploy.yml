@@ -1,93 +1,144 @@
-# Build and deploy to GitHub Pages on every push to main.
+# Test on every push and pull request; deploy to GitHub Pages only from main,
+# and only after every check passes.
 #
-# One-time setup (required before the first run can deploy):
-#   Repo → Settings → Pages → "Build and deployment" → Source: GitHub Actions
-# The workflow also calls enablement below, so on most repos even that is
-# handled automatically on the first run.
+#   test    unit tests → content + PDF checks → build → Playwright (4 screen
+#           sizes, axe accessibility, CSP, PDFs) → Lighthouse budgets
+#   deploy  publishes the exact out/ folder that was tested
+#   verify  re-runs the browser tests against https://peterwoodhead.com,
+#           including the Cloudflare security headers from DNS.md (this job
+#           fails until those header rules exist; it runs after deploy, so
+#           it reports rather than blocks)
 #
-# HOSTING CONFIGURATION — the only two values that change per host:
-#   NEXT_PUBLIC_BASE_PATH   ""  for the custom domain peterwoodhead.com (current setup).
-#                           Set to "/<repo-name>" if you ever remove the custom
-#                           domain and serve from <user>.github.io/<repo-name>.
+# HOSTING CONFIGURATION (the only two values that change per host):
+#   NEXT_PUBLIC_BASE_PATH   "" for the custom domain. "/<repo-name>" if you ever
+#                           serve from <user>.github.io/<repo-name> instead.
 #   NEXT_PUBLIC_SITE_ORIGIN The https origin the site is reached at. Feeds every
-#                           canonical / Open Graph / sitemap URL, so social link
-#                           previews break if it's wrong.
-name: Deploy to GitHub Pages
+#                           canonical / Open Graph / sitemap URL.
+name: Test and deploy
 
 on:
   push:
-    branches: [main]
+  pull_request:
   workflow_dispatch:
 
-# Least privilege: read the repo, write the Pages artifact, mint the OIDC token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Serialize deploys so two pushes can't race; newer runs supersede queued ones.
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   NEXT_PUBLIC_BASE_PATH: ""
   NEXT_PUBLIC_SITE_ORIGIN: "https://peterwoodhead.com"
+  SITE_URL: "https://peterwoodhead.com"
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node 22 (LTS)
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install from lockfile
         run: npm ci
 
-      # prebuild (validate-content + generate) runs automatically before build
-      - name: Validate content, generate assets, build
+      - name: Unit tests (PDF privacy checker)
+        run: npm test
+
+      # prebuild validates content + PDFs and generates assets;
+      # postbuild adds the Content-Security-Policy.
+      - name: Build
         run: npm run build
 
-      - name: Quality checks on built output
+      - name: Check built output
         run: |
           set -e
           check() { test -f "out/$1" || { echo "::error::out/$1 is missing"; exit 1; }; }
-          check index.html
-          check 404.html
-          check CNAME
-          check robots.txt
-          check sitemap.xml
-          check og.png
-          check site.webmanifest
+          for f in index.html 404.html CNAME robots.txt sitemap.xml og.png site.webmanifest \
+                   resume.pdf isc2-cc-certificate.pdf .well-known/security.txt; do check "$f"; done
           grep -q "peterwoodhead.com" out/CNAME || { echo "::error::CNAME does not contain the custom domain"; exit 1; }
-          grep -q "${NEXT_PUBLIC_SITE_ORIGIN}" out/sitemap.xml || { echo "::error::sitemap.xml does not use ${NEXT_PUBLIC_SITE_ORIGIN}"; exit 1; }
-          grep -q "${NEXT_PUBLIC_SITE_ORIGIN}${NEXT_PUBLIC_BASE_PATH}/og.png" out/index.html || { echo "::error::Open Graph image URL is not absolute at the deployed origin"; exit 1; }
-          grep -q 'rel="canonical"' out/index.html || { echo "::error::canonical link missing"; exit 1; }
-          echo "All output checks passed."
+          grep -q "${NEXT_PUBLIC_SITE_ORIGIN}${NEXT_PUBLIC_BASE_PATH}/og.png" out/index.html || { echo "::error::Open Graph image URL is not absolute"; exit 1; }
+          grep -q 'http-equiv="Content-Security-Policy"' out/index.html || { echo "::error::CSP meta tag missing"; exit 1; }
+          test ! -e out/data/profile.json || { echo "::error::content file should not be published"; exit 1; }
+          echo "Output checks passed."
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npx playwright test
+
+      - name: Lighthouse (mobile and desktop budgets)
+        run: |
+          npx -y @lhci/cli@0.15.1 autorun --config=lighthouserc.mobile.json
+          npx -y @lhci/cli@0.15.1 autorun --config=lighthouserc.json
+
+      - name: Dependency audit (informational)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Keep test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          enablement: true   # self-enables Pages where permissions allow
+          name: test-reports
+          path: |
+            playwright-report/
+            test-results/
+            .lighthouseci/
+          retention-days: 7
 
-      - name: Upload site artifact
+      - name: Upload site for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: out
 
   deploy:
-    needs: build
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_URL: "https://peterwoodhead.com"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for the new version to be live
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "$BASE_URL/" | grep -q 'http-equiv="Content-Security-Policy"'; then echo "Live."; exit 0; fi
+            sleep 20
+          done
+          echo "::error::New version not visible at $BASE_URL after 10 minutes"; exit 1
+      - name: Browser tests against the live site
+        run: npx playwright test --project=phone --project=desktop
