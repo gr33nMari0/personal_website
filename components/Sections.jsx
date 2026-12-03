@@ -1,58 +1,273 @@
-import profile, { emphasize } from "@/lib/data";
-import { Zap, Users, ExternalLink, Award, BookOpen, Headphones } from "@/lib/icons";
-import Reveal from "./Reveal";
+import profile, { asset, emphasize } from "@/lib/data";
+import { ExternalLink, Download } from "@/lib/icons";
 
-/** Renders a paragraph where **spans** from the data file become accent text. */
-function Emphasis({ text }) {
+/* ── Shared pieces ─────────────────────────────────────────────────────── */
+
+/** Text where **spans** from the data file become accent-coloured. */
+export function Rich({ text, as: Tag = "p", className }) {
   return (
-    <p>
+    <Tag className={className}>
       {emphasize(text).map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} className="font-medium text-primary">{part}</span>
+          <strong key={i} className="font-medium text-ink">{part}</strong>
         ) : (
           <span key={i}>{part}</span>
         )
       )}
-    </p>
+    </Tag>
   );
 }
 
-function SectionHeader({ eyebrow, heading }) {
+function Section({ id, heading, band = false, children, intro }) {
   return (
-    <>
-      <p className="eyebrow mb-3">{eyebrow}</p>
-      <h2 className="section-heading mb-12">{heading}</h2>
-    </>
+    <section id={id} className={`py-16 sm:py-20 ${band ? "bg-surface-2" : ""}`} aria-labelledby={`${id}-heading`}>
+      <div className="container">
+        <h2 id={`${id}-heading`} className="section-heading mb-8">{heading}</h2>
+        {intro}
+        {children}
+      </div>
+    </section>
   );
 }
+
+export function TextLink({ href, children, download }) {
+  const external = /^https?:\/\//.test(href);
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(download ? { download } : {})}
+      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary link-underline"
+    >
+      {children}
+      {external ? <ExternalLink size={12} /> : download ? <Download size={12} /> : null}
+    </a>
+  );
+}
+
+function Meta({ children }) {
+  return <p className="font-mono text-xs text-muted">{children}</p>;
+}
+
+function Bullets({ items, className = "" }) {
+  return (
+    <ul className={`list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted marker:text-primary/60 ${className}`}>
+      {items.map((t) => <Rich key={t} as="li" text={t} />)}
+    </ul>
+  );
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
 
 export function About() {
   const a = profile.about;
   if (!a?.visible) return null;
   return (
-    <section id="about" className="py-24" aria-labelledby="about-heading">
-      <div className="container">
-        <Reveal>
-          <p className="eyebrow mb-3">{a.eyebrow}</p>
-          <h2 id="about-heading" className="section-heading mb-8">{a.heading}</h2>
-          <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="space-y-4 leading-relaxed text-muted">
-              {a.paragraphs.map((t, i) => <Emphasis key={i} text={t} />)}
-            </div>
-            {a.facts?.length > 0 && (
-              <dl className="grid h-fit grid-cols-2 gap-4">
-                {a.facts.map((f) => (
-                  <div key={f.label} className="card p-4">
-                    <dt className="mb-1 font-mono text-xs text-primary">{f.label}</dt>
-                    <dd className="font-display text-sm font-semibold">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
+    <Section id="about" heading={a.heading}>
+      <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="max-w-prose space-y-4 leading-relaxed text-muted">
+          {a.paragraphs.map((t) => <Rich key={t} text={t} />)}
+          {a.motto && <p className="text-sm italic">{a.motto}</p>}
+        </div>
+        {a.facts?.length > 0 && (
+          <dl className="grid h-fit grid-cols-2 gap-x-6 gap-y-5 border-t border-line/10 pt-6 lg:grid-cols-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            {a.facts.map((f) => (
+              <div key={f.label}>
+                <dt className="font-mono text-xs text-muted">{f.label}</dt>
+                <dd className="font-display text-sm font-semibold">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+export function Now() {
+  const n = profile.now;
+  if (!n?.visible || !n.items?.length) return null;
+  return (
+    <Section id="now" heading={n.heading} band>
+      <div className="grid gap-5 md:grid-cols-3">
+        {n.items.map((item) => (
+          <article key={item.label} className="card flex flex-col p-5">
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-primary">{item.label}</p>
+            <h3 className="mb-2 font-display text-base font-bold leading-snug">{item.title}</h3>
+            <p className="mb-4 text-sm leading-relaxed text-muted">{item.detail}</p>
+            {item.tags?.length > 0 && (
+              <ul className="mb-4 flex flex-wrap gap-1.5">
+                {item.tags.map((t) => <li key={t} className="chip">{t}</li>)}
+              </ul>
+            )}
+            {item.link?.href && (
+              <div className="mt-auto"><TextLink href={item.link.href}>{item.link.label}</TextLink></div>
+            )}
+          </article>
+        ))}
+      </div>
+      {n.shelf && <p className="mt-6 max-w-prose text-sm text-muted">{n.shelf}</p>}
+    </Section>
+  );
+}
+
+export function Cssa() {
+  const c = profile.cssa;
+  if (!c?.visible) return null;
+  const prev = c.previous;
+  return (
+    <Section id="cssa" heading={c.heading}>
+      <div className="mb-6">
+        <p className="font-display text-sm font-medium text-primary">
+          <a href={c.orgUrl} target="_blank" rel="noopener noreferrer" className="link-underline">{c.org}</a>
+        </p>
+        <Meta>{c.period}</Meta>
+      </div>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div className="max-w-prose space-y-4 leading-relaxed text-muted">
+          {c.paragraphs.map((t) => <Rich key={t} text={t} />)}
+        </div>
+        {prev && (
+          <div className="card p-6">
+            <h3 className="font-display text-base font-bold">The year before: {prev.role}</h3>
+            <div className="mb-4"><Meta>{prev.period}</Meta></div>
+            <Bullets items={prev.points} />
+            {prev.link?.href && (
+              <div className="mt-5"><TextLink href={prev.link.href}>{prev.link.label}</TextLink></div>
             )}
           </div>
-        </Reveal>
+        )}
       </div>
-    </section>
+    </Section>
+  );
+}
+
+export function TechFest() {
+  const t = profile.techfest;
+  if (!t?.visible) return null;
+  return (
+    <Section id="techfest" heading={t.heading} band>
+      <div className="mb-8">
+        <p className="font-display text-sm font-medium text-primary">{t.role}</p>
+        <Meta>{t.period}</Meta>
+      </div>
+      <p className="mb-10 max-w-prose leading-relaxed text-muted">{t.summary}</p>
+
+      {t.stats?.length > 0 && (
+        <dl className="mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line/10 bg-line/10 sm:grid-cols-4">
+          {t.stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse justify-end bg-surface p-5">
+              <dt className="text-sm text-muted">{s.label}</dt>
+              <dd className="font-display text-3xl font-bold text-primary">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <Bullets items={t.points} className="max-w-prose text-[0.95rem]" />
+
+      {(t.cta || t.links?.length > 0) && (
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {t.cta && <p className="w-full text-sm text-ink sm:w-auto">{t.cta}</p>}
+          {t.links?.map((l) => <TextLink key={l.href} href={l.href}>{l.label}</TextLink>)}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+export function Leadership() {
+  const l = profile.leadership;
+  if (!l?.visible || !l.items?.length) return null;
+  return (
+    <Section id="leadership" heading={l.heading}>
+      <div className="grid gap-5 md:grid-cols-3">
+        {l.items.map((item) => (
+          <article key={item.role + item.org} className="card p-5">
+            <h3 className="font-display text-base font-bold leading-snug">{item.role}</h3>
+            <p className="mb-1 font-display text-sm font-medium text-primary">{item.org}</p>
+            <div className="mb-3"><Meta>{item.period}</Meta></div>
+            <p className="text-sm leading-relaxed text-muted">{item.description}</p>
+          </article>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function Credentials() {
+  const c = profile.credentials;
+  if (!c?.visible) return null;
+  const cert = profile.documents?.certificate;
+  return (
+    <Section id="credentials" heading={c.heading} band>
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="space-y-6">
+          {c.certifications?.map((x) => (
+            <article key={x.name} className="card p-6">
+              <h3 className="font-display text-lg font-bold">{x.name}</h3>
+              <p className="font-display text-sm font-medium text-primary">{x.issuer}</p>
+              <div className="mb-4"><Meta>{x.date}</Meta></div>
+              <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2">
+                {x.verifyUrl && <TextLink href={x.verifyUrl}>Verify on Credly</TextLink>}
+                {cert?.enabled && (
+                  <TextLink href={asset(cert.path)} download={cert.downloadName}>{cert.label}</TextLink>
+                )}
+              </div>
+              {x.takeaways?.length > 0 && (
+                <>
+                  <h4 className="mb-2 text-sm font-semibold">{x.takeawaysTitle}</h4>
+                  <Bullets items={x.takeaways} />
+                </>
+              )}
+            </article>
+          ))}
+          {c.inProgress?.map((x) => (
+            <article key={x.name} className="card border-dashed p-5">
+              <p className="mb-1 font-mono text-xs uppercase tracking-wider text-primary">In progress</p>
+              <h3 className="font-display text-base font-bold">{x.name}</h3>
+              <p className="text-sm text-muted">{x.detail}</p>
+            </article>
+          ))}
+        </div>
+
+        {c.education?.length > 0 && (
+          <div>
+            <h3 className="mb-4 font-display text-base font-bold">Education</h3>
+            <ol className="space-y-6 border-l border-line/15 pl-5">
+              {c.education.map((e) => (
+                <li key={e.title}>
+                  <h4 className="font-display text-sm font-bold">{e.title}</h4>
+                  <p className="text-sm font-medium text-primary">{e.org}</p>
+                  <div className="mb-1"><Meta>{e.period}</Meta></div>
+                  <p className="text-sm leading-relaxed text-muted">{e.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+export function Recognition() {
+  const r = profile.recognition;
+  if (!r?.visible || !r.items?.length) return null;
+  return (
+    <Section id="recognition" heading={r.heading}>
+      <ul className="divide-y divide-line/10 border-y border-line/10">
+        {r.items.map((item) => (
+          <li key={item.title} className="grid gap-1 py-4 sm:grid-cols-[5rem_1fr] sm:gap-6">
+            <span className="font-mono text-sm text-primary">{item.year}</span>
+            <div>
+              <p className="font-display font-semibold">{item.title}</p>
+              <p className="text-sm text-muted">{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
@@ -60,249 +275,55 @@ export function Skills() {
   const s = profile.skills;
   if (!s?.visible || !s.groups?.length) return null;
   return (
-    <section id="skills" className="bg-surface-2 py-24" aria-labelledby="skills-heading">
-      <div className="container">
-        <Reveal>
-          <p className="eyebrow mb-3">{s.eyebrow}</p>
-          <h2 id="skills-heading" className="section-heading mb-12">{s.heading}</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {s.groups.map((g) => (
-              <div key={g.title} className="card card-hover p-5">
-                <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  {g.title}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {g.items.map((item) => (
-                    <li key={item} className="chip">{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+    <Section id="skills" heading={s.heading} band>
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {s.groups.map((g) => (
+          <div key={g.title}>
+            <h3 className="mb-3 font-display text-sm font-semibold">{g.title}</h3>
+            <ul className="flex flex-wrap gap-1.5">
+              {g.items.map((item) => <li key={item} className="chip">{item}</li>)}
+            </ul>
           </div>
-        </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }
 
-export function Experience() {
-  const e = profile.experience;
-  const edu = profile.education;
-  if (!e?.visible || !e.items?.length) return null;
+export function Conferences() {
+  const c = profile.conferences;
+  if (!c?.visible) return null;
   return (
-    <section id="experience" className="py-24" aria-labelledby="experience-heading">
-      <div className="container">
-        <Reveal>
-          <p className="eyebrow mb-3">{e.eyebrow}</p>
-          <h2 id="experience-heading" className="section-heading mb-4">{e.heading}</h2>
-          {e.note && <p className="mb-12 max-w-2xl text-sm leading-relaxed text-muted">{e.note}</p>}
-          <div className="grid gap-6 md:grid-cols-2">
-            {e.items.map((job) => (
-              <article key={`${job.role}-${job.org}`} className="card card-hover relative overflow-hidden p-6">
-                <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-primary/50" />
-                <div className="pl-4">
-                  <div className="mb-2 flex items-start justify-between gap-3">
-                    <h3 className="font-display text-base font-bold">{job.role}</h3>
-                    <span className="shrink-0 font-mono text-xs text-muted">{job.period}</span>
-                  </div>
-                  <p className="mb-3 font-display text-sm font-medium text-primary">
-                    {job.orgUrl ? (
-                      <a href={job.orgUrl} target="_blank" rel="noopener noreferrer" className="link-underline">
-                        {job.org}
-                      </a>
-                    ) : job.org}
-                  </p>
-                  <p className="mb-4 text-sm leading-relaxed text-muted">{job.description}</p>
-                  {job.tags?.length > 0 && (
-                    <ul className="flex flex-wrap gap-2">
-                      {job.tags.map((t) => <li key={t} className="chip">{t}</li>)}
-                    </ul>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {edu?.visible && edu.items?.length > 0 && (
-            <div className="mt-12">
-              <h3 className="mb-6 font-mono text-xs uppercase tracking-widest text-muted">Education</h3>
-              <div className="grid gap-6 md:grid-cols-2">
-                {edu.items.map((item) => (
-                  <article key={item.title} className="card card-hover relative overflow-hidden p-5">
-                    <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-primary/40" />
-                    <div className="pl-4">
-                      <div className="mb-2 flex items-start justify-between gap-2">
-                        <h4 className="font-display text-sm font-bold">{item.title}</h4>
-                        <span className="shrink-0 font-mono text-xs text-muted">{item.period}</span>
-                      </div>
-                      <p className="mb-2 font-display text-xs font-medium text-primary">{item.org}</p>
-                      <p className="text-xs leading-relaxed text-muted">{item.description}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </Reveal>
+    <Section id="conferences" heading={c.heading}>
+      <div className="grid gap-8 lg:grid-cols-2">
+        {c.featured?.title && (
+          <article className="card h-fit p-6">
+            <h3 className="font-display text-base font-bold">{c.featured.title}</h3>
+            <p className="mb-3 text-sm font-medium text-primary">{c.featured.note}</p>
+            <p className="text-sm leading-relaxed text-muted">{c.featured.description}</p>
+          </article>
+        )}
+        {c.items?.length > 0 && <Bullets items={c.items} />}
       </div>
-    </section>
+    </Section>
   );
 }
 
-export function Community() {
-  const c = profile.community;
-  if (!c?.visible || !c.items?.length) return null;
-  const featured = c.items.filter((i) => i.featured);
-  const compact = c.items.filter((i) => !i.featured);
-
+export function Work() {
+  const w = profile.work;
+  if (!w?.visible || !w.items?.length) return null;
   return (
-    <section id="community" className="bg-surface-2 py-24" aria-labelledby="community-heading">
-      <div className="container">
-        <Reveal>
-          <p className="eyebrow mb-3">{c.eyebrow}</p>
-          <h2 id="community-heading" className="section-heading mb-12">{c.heading}</h2>
-
-          <div className="space-y-6">
-            {featured.map((item, idx) => (
-              <article key={item.role + item.org} className="card card-hover relative overflow-hidden p-6">
-                <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-primary" />
-                <div className="pl-4">
-                  <div className="mb-3 flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-                        <span className="text-primary">{idx === 0 ? <Zap /> : <Users />}</span>
-                        {item.role}
-                      </h3>
-                      <p className="mt-0.5 font-display text-sm font-medium text-primary">{item.org}</p>
-                    </div>
-                    <span className="chip shrink-0">{item.period}</span>
-                  </div>
-                  <p className="mb-4 text-sm leading-relaxed text-muted">{item.description}</p>
-                  {item.tags?.length > 0 && (
-                    <ul className="mb-4 flex flex-wrap gap-2">
-                      {item.tags.map((t) => <li key={t} className="chip">{t}</li>)}
-                    </ul>
-                  )}
-                  {item.link?.href && (
-                    <a
-                      href={item.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-primary px-4 py-2 text-xs"
-                    >
-                      <ExternalLink size={13} /> {item.link.label}
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-
-            {compact.length > 0 && (
-              <div className="grid gap-6 md:grid-cols-3">
-                {compact.map((item) => (
-                  <article key={item.role + item.org} className="card card-hover relative overflow-hidden p-5">
-                    <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-primary/40" />
-                    <div className="pl-4">
-                      <div className="mb-2 flex items-start justify-between gap-2">
-                        <h3 className="font-display text-sm font-bold">{item.role}</h3>
-                        <span className="shrink-0 font-mono text-xs text-muted">{item.period}</span>
-                      </div>
-                      <p className="mb-2 font-display text-xs font-medium text-primary">{item.org}</p>
-                      <p className="text-xs leading-relaxed text-muted">{item.description}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </Reveal>
+    <Section id="work" heading={w.heading} band>
+      <div className="space-y-6">
+        {w.items.map((job) => (
+          <article key={job.role + job.org} className="card max-w-3xl p-6">
+            <h3 className="font-display text-base font-bold">{job.role}</h3>
+            <p className="font-display text-sm font-medium text-primary">{job.org}</p>
+            <div className="mb-4"><Meta>{job.period}</Meta></div>
+            <Bullets items={job.points} />
+          </article>
+        ))}
       </div>
-    </section>
-  );
-}
-
-export function Upskilling() {
-  const u = profile.upskilling;
-  if (!u?.visible) return null;
-  return (
-    <section id="upskilling" className="py-24" aria-labelledby="upskilling-heading">
-      <div className="container">
-        <Reveal>
-          <p className="eyebrow mb-3">{u.eyebrow}</p>
-          <h2 id="upskilling-heading" className="section-heading mb-4">{u.heading}</h2>
-          {u.intro && <p className="mb-12 max-w-2xl text-sm leading-relaxed text-muted">{u.intro}</p>}
-
-          {u.featured?.title && (
-            <article className="card card-hover relative mb-6 overflow-hidden p-6">
-              <div className="absolute left-0 top-0 h-full w-1 rounded-l-xl bg-primary" />
-              <div className="pl-4">
-                <div className="mb-3 flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-                      <span className="text-primary"><Award /></span>
-                      {u.featured.title}
-                    </h3>
-                    <p className="mt-0.5 font-display text-sm font-medium text-primary">{u.featured.note}</p>
-                  </div>
-                </div>
-                <p className="mb-4 text-sm leading-relaxed text-muted">{u.featured.description}</p>
-                {u.featured.tags?.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
-                    {u.featured.tags.map((t) => <li key={t} className="chip">{t}</li>)}
-                  </ul>
-                )}
-              </div>
-            </article>
-          )}
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {u.conferences?.items?.length > 0 && (
-              <div className="card card-hover p-5">
-                <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-semibold">
-                  <span className="text-primary"><Users size={15} /></span>
-                  {u.conferences.title}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {u.conferences.items.map((c) => <li key={c} className="chip">{c}</li>)}
-                </ul>
-              </div>
-            )}
-            {u.reading?.items?.length > 0 && (
-              <div className="card card-hover p-5">
-                <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-semibold">
-                  <span className="text-primary"><BookOpen size={15} /></span>
-                  {u.reading.title}
-                </h3>
-                <ul className="space-y-3">
-                  {u.reading.items.map((b) => (
-                    <li key={b.title} className="text-sm">
-                      <span className="block font-display font-medium leading-snug">{b.title}</span>
-                      <span className="font-mono text-xs text-muted">{b.by}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {u.listening?.items?.length > 0 && (
-              <div className="card card-hover p-5">
-                <h3 className="mb-4 flex items-center gap-2 font-display text-sm font-semibold">
-                  <span className="text-primary"><Headphones size={15} /></span>
-                  {u.listening.title}
-                </h3>
-                <ul className="space-y-3">
-                  {u.listening.items.map((b) => (
-                    <li key={b.title} className="text-sm">
-                      <span className="block font-display font-medium leading-snug">{b.title}</span>
-                      <span className="font-mono text-xs text-muted">{b.by}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </Reveal>
-      </div>
-    </section>
+    </Section>
   );
 }

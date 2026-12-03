@@ -39,63 +39,48 @@ if (data.person?.photo && !existsSync(path.join(root, "public", data.person.phot
   errors.push(`person.photo points at ${data.person.photo}, but public${data.person.photo} does not exist.`);
 }
 
-/* Resume: only when enabled must the file exist */
-if (data.resume?.enabled) {
-  if (!existsSync(path.join(root, "public", data.resume.path || ""))) {
-    errors.push(`resume.enabled is true but public${data.resume.path} is missing — drop the PDF there or set enabled back to false.`);
+/* Documents: an enabled document's PDF must exist */
+for (const [key, d] of Object.entries(data.documents || {})) {
+  if (key.startsWith("_") || !d?.enabled) continue;
+  req(typeof d.path === "string" && d.path.endsWith(".pdf"), `documents.${key}.path must point at a .pdf in public/.`);
+  if (d.path && !existsSync(path.join(root, "public", d.path))) {
+    errors.push(`documents.${key} is enabled but public${d.path} is missing. Add the PDF (npm run pdf) or set enabled to false.`);
   }
-} else if (existsSync(path.join(root, "public", "resume.pdf"))) {
-  warnings.push("public/resume.pdf exists but resume.enabled is false — set it to true to show the download buttons.");
 }
 
-/* Links must look like links */
-(data.socials?.items || []).forEach((s, i) => {
-  req(s.label, `socials.items[${i}] has no label.`);
-  req(isUrl(s.href), `socials.items[${i}] ("${s.label || "?"}") — href "${s.href}" doesn't look like a full URL.`);
-});
-(data.community?.items || []).forEach((c, i) => {
-  if (c.link?.href) req(isUrl(c.link.href), `community.items[${i}] ("${c.role}") — link.href "${c.link.href}" doesn't look like a full URL.`);
-});
-(data.experience?.items || []).forEach((j, i) => {
-  if (j.orgUrl) req(isUrl(j.orgUrl), `experience.items[${i}] ("${j.role}") — orgUrl "${j.orgUrl}" doesn't look like a full URL.`);
-});
+/* Every link anywhere in the file must be a full URL */
+function walk(node, at) {
+  if (Array.isArray(node)) return node.forEach((v, i) => walk(v, `${at}[${i}]`));
+  if (node && typeof node === "object") {
+    for (const [k, v] of Object.entries(node)) {
+      if (k.startsWith("_")) continue;
+      if (/^(href|orgUrl|verifyUrl|endpoint)$/.test(k) && v) {
+        const ok = k === "href" && typeof v === "string" && v.startsWith("#") ? true : isUrl(v);
+        req(ok, `${at}.${k} "${v}" doesn't look like a full URL (or a #section anchor).`);
+        if (isUrl(v)) req(v.startsWith("https://"), `${at}.${k} "${v}" should use https://.`);
+      }
+      walk(v, `${at}.${k}`);
+    }
+  }
+}
+walk(data, "profile");
 
-/* Contact form: Formspree ID shape, endpoint URL when present */
+/* Contact form: Formspree ID shape */
 if (data.contact?.form?.formspreeId) {
   req(/^[a-z0-9]+$/i.test(data.contact.form.formspreeId), "contact.form.formspreeId doesn't look like a Formspree ID (letters/digits only, e.g. mgogwpzj).");
 }
-if (data.contact?.form?.endpoint) {
-  req(isUrl(data.contact.form.endpoint), "contact.form.endpoint is set but doesn't look like a URL — the form would silently discard messages.");
-}
 
-/* Hero badges and featured button */
-if (data.person?.badges !== undefined) {
-  req(Array.isArray(data.person.badges) && data.person.badges.every((b) => typeof b === "string" && b.length > 0), "person.badges must be a list of short text strings (one per hero pill).");
-}
-if (data.person?.featuredCta?.href) {
-  req(isUrl(data.person.featuredCta.href), `person.featuredCta.href "${data.person.featuredCta.href}" doesn't look like a full URL.`);
-  req(data.person.featuredCta.label, "person.featuredCta has a link but no label — the button would be blank.");
-}
-
-/* Nav: anchors or full URLs; external links must be real URLs */
+/* Nav anchors must point at a section that exists */
+const sectionIds = { about: "about", now: "now", cssa: "cssa", techfest: "techfest", leadership: "leadership",
+  credentials: "credentials", recognition: "recognition", skills: "skills", conferences: "conferences",
+  work: "work", contactSection: "contact" };
 (data.nav?.items || []).forEach((n, i) => {
   req(n.label, `nav.items[${i}] has no label.`);
-  req((n.href || "").startsWith("#") || isUrl(n.href), `nav.items[${i}] ("${n.label || "?"}") — href "${n.href}" must be a #section anchor or a full URL.`);
-  if (n.external) req(isUrl(n.href), `nav.items[${i}] ("${n.label || "?"}") is marked external but its href isn't a full URL.`);
+  if ((n.href || "").startsWith("#")) {
+    const key = Object.keys(sectionIds).find((k) => `#${sectionIds[k]}` === n.href);
+    req(key && data[key]?.visible !== false, `nav.items[${i}] ("${n.label}") points at ${n.href}, which isn't a visible section.`);
+  }
 });
-
-/* Upskilling block, when visible, needs its lists well-formed */
-if (data.upskilling?.visible) {
-  (data.upskilling.reading?.items || []).forEach((b, i) => {
-    req(b.title, `upskilling.reading.items[${i}] has no title.`);
-  });
-  (data.upskilling.listening?.items || []).forEach((b, i) => {
-    req(b.title, `upskilling.listening.items[${i}] has no title.`);
-  });
-  (data.upskilling.conferences?.items || []).forEach((c, i) => {
-    req(typeof c === "string" && c.length > 0, `upskilling.conferences.items[${i}] must be a short text string.`);
-  });
-}
 
 /* ── Privacy checks (this file is published verbatim) ─────────────────── */
 const text = JSON.stringify(data);
@@ -114,6 +99,13 @@ if (personalEmail.test(text) && !data.contact?.allowPublicEmail) {
 const dLen = (data.site?.description || "").length;
 if (dLen && (dLen < 90 || dLen > 140)) {
   warnings.push(`site.description is ${dLen} characters — aim for 110–120 so link previews don't truncate.`);
+}
+
+/* ── PDFs: no phone numbers, no tool metadata, no active content ──────── */
+const { checkPdf } = await import("./check-pdfs.mjs");
+const { readdirSync } = await import("node:fs");
+for (const f of readdirSync(path.join(root, "public")).filter((n) => n.toLowerCase().endsWith(".pdf"))) {
+  for (const p of await checkPdf(path.join(root, "public", f))) errors.push(`public/${f}: ${p}. Re-run: npm run pdf -- "<source.pdf>" public/${f} "<Title>"`);
 }
 
 /* ── Report ───────────────────────────────────────────────────────────── */

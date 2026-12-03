@@ -39,20 +39,6 @@ module.exports = {
         body: ["DM Sans", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
-      keyframes: {
-        "fade-up": {
-          from: { opacity: "0", transform: "translateY(1.5rem)" },
-          to: { opacity: "1", transform: "translateY(0)" },
-        },
-        "hex-drift": {
-          from: { transform: "translateY(0)" },
-          to: { transform: "translateY(-104px)" },
-        },
-      },
-      animation: {
-        "fade-up": "fade-up 0.7s ease-out both",
-        "hex-drift": "hex-drift 60s linear infinite",
-      },
     },
   },
   plugins: [],

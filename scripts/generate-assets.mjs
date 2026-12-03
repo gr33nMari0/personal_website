@@ -11,12 +11,13 @@
  *   public/site.webmanifest  name/colours from the data file
  *   public/robots.txt        points at the sitemap on the deployed origin
  *   public/sitemap.xml       absolute URLs at the deployed origin
- *   public/data/profile.json copy of the content file for the /edit/ page
+ *   public/.well-known/security.txt  RFC 9116 contact, expires in a year
+ *   public/qr.svg            QR code for the contact section
  *
  * Honours the same env vars as the app:
  *   NEXT_PUBLIC_SITE_ORIGIN, NEXT_PUBLIC_BASE_PATH
  */
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import satori from "satori";
@@ -150,27 +151,47 @@ function generateMeta() {
     )
   );
 
-  writeFileSync(pub("robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  // Search engines may index the home page. AI-training and bulk-scraping
+  // crawlers that honour robots.txt are refused site-wide. Fetchers that act
+  // for a person in real time (ChatGPT-User, OAI-SearchBot, PerplexityBot)
+  // are left alone so "tell me about Peter Woodhead" still finds the site. PDFs are left
+  // crawlable on purpose: the noindex on them is an X-Robots-Tag response
+  // header (set in Cloudflare, see DNS.md), which crawlers only see if they
+  // are allowed to fetch the file.
+  const aiBots = [
+    "GPTBot", "ClaudeBot", "Claude-Web", "anthropic-ai",
+    "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider",
+    "meta-externalagent", "Amazonbot", "cohere-ai", "Diffbot", "Omgilibot", "ImagesiftBot",
+  ];
+  writeFileSync(
+    pub("robots.txt"),
+    aiBots.map((b) => `User-agent: ${b}`).join("\n") +
+      "\nDisallow: /\n\nUser-agent: *\nAllow: /\n\n" +
+      `Sitemap: ${SITE_URL}/sitemap.xml\n`
+  );
 
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [`${SITE_URL}/`]; // /edit/ is an owner tool, deliberately unlisted
+  const urls = [`${SITE_URL}/`]; // PDFs are deliberately not listed
   writeFileSync(
     pub("sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n") +
       `\n</urlset>\n`
   );
-  console.log(`✓ site.webmanifest, robots.txt, sitemap.xml (origin ${SITE_URL})`);
+  // RFC 9116 security.txt: where to report a problem with this site.
+  const expires = new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString().replace(/\.\d+Z$/, "Z");
+  mkdirSync(pub(".well-known"), { recursive: true });
+  writeFileSync(
+    pub(".well-known", "security.txt"),
+    `Contact: mailto:${profile.contact.email}\n` +
+      `Expires: ${expires}\n` +
+      `Preferred-Languages: en\n` +
+      `Canonical: ${SITE_URL}/.well-known/security.txt\n`
+  );
+  console.log(`✓ site.webmanifest, robots.txt, sitemap.xml, .well-known/security.txt (origin ${SITE_URL})`);
 }
 
-/* ── 4. Publish the content file for the /edit/ page ────────────────────── */
-function publishData() {
-  mkdirSync(pub("data"), { recursive: true });
-  copyFileSync(path.join(root, "data", "profile.json"), pub("data", "profile.json"));
-  console.log("✓ public/data/profile.json (feeds the /edit/ editor)");
-}
-
-/* ── 5. QR code for the contact section ─────────────────────────────────── */
+/* ── 4. QR code for the contact section ─────────────────────────────────── */
 async function generateQr() {
   if (!profile.contactSection?.qr?.visible) return;
   const { default: QRCode } = await import("qrcode");
@@ -189,5 +210,4 @@ async function generateQr() {
 await generateOg();
 generateIcons();
 generateMeta();
-publishData();
 await generateQr();

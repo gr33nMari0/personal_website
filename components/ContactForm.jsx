@@ -26,10 +26,10 @@ function FormspreeForm({ formspreeId, endpoint }) {
 
   if (state.succeeded) {
     return (
-      <div className="card mt-8 p-6" role="status">
-        <h3 className="mb-2 font-display text-sm font-bold text-primary">Message sent ✓</h3>
+      <div className="card h-fit p-6" role="status">
+        <h3 className="mb-2 font-display text-sm font-bold text-primary">Message sent</h3>
         <p className="text-sm text-muted">
-          Thanks for reaching out — I read everything and will get back to you soon.
+          Thanks for getting in touch. I'll reply as soon as I can.
         </p>
       </div>
     );
@@ -40,21 +40,21 @@ function FormspreeForm({ formspreeId, endpoint }) {
       action={endpoint || `https://formspree.io/f/${formspreeId}`}
       method="POST"
       onSubmit={handleSubmit}
-      className="card mt-8 space-y-4 p-6"
+      className="card h-fit space-y-4 p-6"
     >
       <h3 className="font-display text-sm font-bold">Send a message</h3>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-xs text-muted">
+        <label className="block text-sm text-muted">
           Your name
           <input id="name" name="name" required className="field mt-1" autoComplete="name" />
         </label>
-        <label className="block text-xs text-muted">
+        <label className="block text-sm text-muted">
           Your email
           <input id="email" name="email" type="email" required className="field mt-1" autoComplete="email" />
         </label>
       </div>
       <ValidationError prefix="Email" field="email" errors={state.errors} className="block text-xs text-red-400" />
-      <label className="block text-xs text-muted">
+      <label className="block text-sm text-muted">
         Message
         <textarea id="message" name="message" required rows={4} className="field mt-1" />
       </label>
@@ -70,8 +70,8 @@ function FormspreeForm({ formspreeId, endpoint }) {
         {state.submitting ? "Sending…" : "Send message"}
       </button>
       <ValidationError errors={state.errors} className="block text-xs text-red-400" />
-      <p className="text-xs text-muted/70">
-        Delivered via Formspree. {profile.footer.privacyNote}
+      <p className="text-xs text-muted">
+        Sent via Formspree. Your message goes only to me.
       </p>
     </form>
   );
