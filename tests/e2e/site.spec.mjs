@@ -25,7 +25,23 @@ test.describe("home page", () => {
       await expect(page.locator(`section#${id}`), `section #${id}`).toHaveCount(1);
     }
     await page.waitForLoadState("networkidle");
-    expect(errors, errors.join("\n")).toEqual([]);
+
+    // Behind Cloudflare, Bot Fight Mode injects its own inline bot-detection
+    // script (contains "__CF$cv$params"). It changes per request so it can't
+    // be hashed, and the CSP correctly blocks it. Identify that one script by
+    // its exact hash; any other violation or error still fails the test.
+    const cfHashes = await page.$$eval("script:not([src])", async (scripts) => {
+      const out = [];
+      for (const s of scripts.filter((x) => x.textContent.includes("__CF$cv$params"))) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s.textContent));
+        out.push(btoa(String.fromCharCode(...new Uint8Array(digest))));
+      }
+      return out;
+    });
+    const unexpected = errors.filter(
+      (e) => !cfHashes.some((h) => e.includes("Content Security Policy") && e.includes(`'sha256-${h}'`))
+    );
+    expect(unexpected, unexpected.join("\n")).toEqual([]);
   });
 
   test("shows the key facts", async ({ page }) => {
@@ -131,8 +147,12 @@ test.describe("site files", () => {
     expect(secText).toMatch(/^Contact: mailto:/m);
     expect(new Date(secText.match(/^Expires: (.+)$/m)[1]).getTime()).toBeGreaterThan(Date.now());
 
-    expect((await request.get("/data/profile.json")).status()).toBe(404);
-    expect((await request.get("/edit/")).status()).toBe(404);
+    // Not published. Locally that's a 404; behind Cloudflare, bot protection
+    // may answer requests from CI runners with 403 first. Either way the file
+    // isn't served, and a 200 still fails.
+    for (const p of ["/data/profile.json", "/edit/"]) {
+      expect([403, 404], p).toContain((await request.get(p)).status());
+    }
   });
 });
 
