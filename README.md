@@ -1,6 +1,6 @@
 # peterwoodhead.com
 
-Personal site for Peter Woodhead. Fully static: Next.js 14 (App Router,
+Personal site for Peter Woodhead. Fully static: Next.js 16 / React 19 (App Router,
 `output: 'export'`) and Tailwind CSS 3.4, tested and deployed to GitHub Pages
 by GitHub Actions, served at **https://peterwoodhead.com** behind Cloudflare.
 
@@ -54,19 +54,13 @@ which strips metadata before the file is committed (the repository is public).
   no `/edit/` or `/data/profile.json`, axe WCAG 2.1 AA in both themes
 - Lighthouse budgets (`lighthouserc*.json`): mobile ≥ 90 performance, ≥ 95
   everything else; desktop ≥ 95 across the board
-- `npm audit` (informational, see below)
+- `npm audit` (informational)
 
 Only `main` deploys, and only after all of that passes. A final `verify` job
 re-runs the browser tests against the live site and checks the Cloudflare
 security headers documented in [DNS.md](DNS.md).
 
 Dependabot opens monthly update PRs (`.github/dependabot.yml`).
-
-**Known audit findings:** `npm audit` reports advisories against Next.js 14.
-They concern Next's server features (image optimiser, server actions,
-middleware, rewrites), none of which exist in a static export served by
-GitHub Pages. Upgrading to a current Next.js major is still worth doing as
-its own change.
 
 ## Security and privacy
 

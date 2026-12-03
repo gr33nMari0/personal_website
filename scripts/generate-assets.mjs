@@ -69,7 +69,7 @@ async function generateOg() {
           {
             type: "div",
             props: {
-              style: { display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 80px", width: 780 },
+              style: { display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 700, maxWidth: 700, flexShrink: 0 },
               children: [
                 {
                   type: "div",
@@ -81,11 +81,11 @@ async function generateOg() {
                     ],
                   },
                 },
-                { type: "div", props: { style: { fontSize: 84, fontWeight: 700, lineHeight: 1.05, display: "flex", flexWrap: "wrap" }, children: [
+                { type: "div", props: { style: { fontSize: 84, fontWeight: 700, lineHeight: 1.05, display: "flex", flexWrap: "wrap", width: 600 }, children: [
                   { type: "span", props: { children: profile.person.firstName + "\u00A0" } },
                   { type: "span", props: { style: { color: "#7fd49a" }, children: profile.person.lastName } },
                 ] } },
-                { type: "div", props: { style: { fontSize: 34, color: "#93a1b5", marginTop: 22 }, children: profile.person.headline } },
+                { type: "div", props: { style: { fontSize: 34, color: "#93a1b5", marginTop: 22, width: 600 }, children: profile.person.headline } },
                 { type: "div", props: { style: { fontFamily: "JetBrains Mono", fontSize: 22, color: "#7fd49a", marginTop: 18 }, children: profile.person.location } },
               ],
             },
